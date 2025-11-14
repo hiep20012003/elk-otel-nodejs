@@ -1,0 +1,99 @@
+filebeat.modules:
+  - module: elasticsearch
+    # Server log
+    server:
+      enabled: true
+
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+
+    gc:
+      enabled: true
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+
+    audit:
+      enabled: true
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+
+    slowlog:
+      enabled: true
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+
+    deprecation:
+      enabled: true
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+  - module: kibana
+    # Server logs
+    log:
+      enabled: true
+
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+
+    # Audit logs
+    audit:
+      enabled: true
+
+      # Set custom paths for the log files. If left empty,
+      # Filebeat will choose the paths depending on your OS.
+      #var.paths:
+
+filebeat.inputs:
+  - type: filestream
+    id: my-app-logs
+    enabled: true
+    paths:
+      - /var/log/mylogs/*.log
+
+# =========================== Outputs ============================
+
+# ❌ VÔ HIỆU HÓA LOGSTASH OUTPUT
+# output.logstash:
+# hosts: ["logstash:5044"]
+
+# ✅ KÍCH HOẠT ELASTICSEARCH OUTPUT
+output.elasticsearch:
+  # Sử dụng biến môi trường ELASTICSEARCH_HOST cho địa chỉ Host
+  hosts: ["${ELASTICSEARCH_HOST}"]
+
+  # Cấu hình xác thực (Nên sử dụng user có quyền ghi dữ liệu log)
+  username: "beats_system"
+  password: "changeme"
+  protocol: "https"
+
+  # Cấu hình SSL/TLS (Bắt buộc vì bạn đang dùng HTTPS)
+  ssl.enabled: true
+  ssl.certificate_authorities: ["${ELASTICSEARCH_CA}"]
+
+# ============================= X-Pack Monitoring ==============================
+monitoring.enabled: true
+# monitoring.cluster_uuid: 1fUlaSGRRb-D0iM6FHqdwQ
+monitoring.elasticsearch:
+  hosts: ["${ELASTICSEARCH_HOST}"]
+  username: "beats_system"
+  password: "changeme"
+  ssl.enabled: true
+  ssl.certificate_authorities: ["${ELASTICSEARCH_CA}"]
+#metrics.period: 10s
+#state.period: 1m
+
+# =================================== Kibana ===================================
+setup.kibana:
+  host: "${KIBANA_HOST}"
+  username: "elastic"
+  password: "changeme"
+  protocol: "https"
+  ssl.enabled: true
+  ssl.certificate_authorities: ["${ELASTICSEARCH_CA}"]
+
+setup.dashboards.enabled: true

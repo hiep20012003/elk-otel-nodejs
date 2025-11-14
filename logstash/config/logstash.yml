@@ -1,0 +1,36 @@
+# ===============================
+# LOGSTASH MAIN CONFIG
+# ===============================
+node.name: logstash
+
+# Pipeline settings
+pipeline.id: ${LOGSTASH_PIPELINE_ID:main}
+pipeline.workers: 2
+pipeline.batch.size: 125
+pipeline.batch.delay: 50
+queue.type: persisted
+queue.max_bytes: 1024mb
+
+# -------------------------------
+# MONITORING
+# -------------------------------
+xpack.monitoring.enabled: true
+xpack.monitoring.elasticsearch.api_key: "${ELASTICSEARCH_API_KEY_MONITOR}" # API Key monitoring
+xpack.monitoring.elasticsearch.ssl.certificate_authority: "${ELASTICSEARCH_CA}"
+xpack.monitoring.elasticsearch.hosts: ["${ELASTICSEARCH_HOST}"]
+xpack.monitoring.allow_legacy_collection: true
+# -------------------------------
+# CENTRAL MANAGEMENT / PIPELINE MANAGEMENT
+# -------------------------------
+# xpack.management.enabled: true
+# xpack.management.elasticsearch.api_key: "${ELASTICSEARCH_API_KEY_MANAGEMENT}"
+# xpack.management.elasticsearch.ssl.certificate_authority: "${ELASTICSEARCH_CA}"
+# xpack.management.pipeline.id: ["${LOGSTASH_PIPELINE_ID:main}"]
+# xpack.management.elasticsearch.hosts: "${ELASTICSEARCH_HOSTS}"
+# xpack.management.logstash.poll_interval: 5s
+# -------------------------------
+# LOGGING
+# -------------------------------
+path.logs: /usr/share/logstash/logs
+path.config: /usr/share/logstash/pipelines
+log.level: info
